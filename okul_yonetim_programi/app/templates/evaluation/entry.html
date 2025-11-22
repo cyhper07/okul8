@@ -1,0 +1,284 @@
+{% extends "base.html" %}
+
+{% block title %}Değerlendirme Girişi - E-Sınıf Yönetim Sistemi{% endblock %}
+
+{% block header %}Değerlendirme Girişi{% endblock %}
+{% block subheader %}Sınıf ve değerlendirme türü seçerek öğrencileri değerlendirin{% endblock %}
+
+{% block content %}
+<div class="e-card p-6 mb-6">
+    <h2 class="text-lg font-bold text-gray-800 mb-4 pb-3 border-b-2 border-gray-300">Sınıf ve Değerlendirme Türü Seçimi
+    </h2>
+
+    <form method="get" action="/evaluation/entry" id="selectionForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-2">Sınıf Seçiniz</label>
+            <select name="class_id" id="classSelect" class="e-input w-full px-3 py-2 bg-white text-gray-800" required>
+                <option value="">-- Sınıf Seçin --</option>
+                {% for c in classes %}
+                <option value="{{ c['id'] }}" {% if selected_class_id==c['id'] %}selected{% endif %}>
+                    {{ c['name'] }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-2">Değerlendirme Türü</label>
+            <select name="type_id" id="typeSelect" class="e-input w-full px-3 py-2 bg-white text-gray-800" required>
+                <option value="">-- Tür Seçin --</option>
+                {% for t in evaluation_types %}
+                <option value="{{ t['id'] }}" {% if selected_type_id==t['id'] %}selected{% endif %}>
+                    {{ t['name'] }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+    </form>
+</div>
+
+{% if students %}
+<div class="e-card p-6">
+    <div class="flex justify-between items-center mb-4 pb-3 border-b-2 border-gray-300">
+        <div>
+            <h2 class="text-lg font-bold text-gray-800">Öğrenci Değerlendirmesi</h2>
+            <p class="text-sm text-gray-600 mt-1">
+                <span class="font-semibold">Sınıf:</span> {{ selected_class['name'] }} |
+                <span class="font-semibold">Tür:</span> {{ selected_type['name'] }}
+            </p>
+        </div>
+        <button type="button" id="saveBtn"
+            class="bg-blue-900 hover:bg-blue-800 text-white px-4 py-2 rounded transition flex items-center gap-2">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>Kaydet</span>
+        </button>
+    </div>
+
+    <form id="evaluationForm" method="post" action="/evaluation/save">
+        <input type="hidden" name="class_id" value="{{ selected_class_id }}">
+        <input type="hidden" name="type_id" value="{{ selected_type_id }}">
+        <input type="hidden" name="evaluation_name" id="evaluationNameInput">
+
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead>
+                    <tr class="bg-gray-100 border-b border-gray-300">
+                        <th class="px-4 py-3 text-left text-sm font-bold text-gray-700">No</th>
+                        <th class="px-4 py-3 text-left text-sm font-bold text-gray-700">Ad Soyad</th>
+                        <th class="px-4 py-3 text-center text-sm font-bold text-gray-700">Değerlendirme</th>
+                        <th class="px-4 py-3 text-left text-sm font-bold text-gray-700">Notlar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr class="border-b border-gray-200 hover:bg-gray-50">
+                        <td class="px-4 py-3 text-sm text-gray-700">{{ student['student_no'] }}</td>
+                        <td class="px-4 py-3 text-sm font-medium text-gray-800">
+                            {{ student['first_name'] }} {{ student['last_name'] }}
+                        </td>
+                        <td class="px-4 py-3 text-center">
+                            <div class="flex items-center justify-center gap-2">
+                                <button type="button"
+                                    class="status-btn plus-btn w-10 h-10 rounded border-2 border-gray-300 hover:bg-green-100 hover:border-green-600 transition flex items-center justify-center"
+                                    data-student-id="{{ student['id'] }}" data-status="plus">
+                                    <i data-lucide="plus" class="w-5 h-5 text-gray-500"></i>
+                                </button>
+                                <button type="button"
+                                    class="status-btn minus-btn w-10 h-10 rounded border-2 border-gray-300 hover:bg-red-100 hover:border-red-600 transition flex items-center justify-center"
+                                    data-student-id="{{ student['id'] }}" data-status="minus">
+                                    <i data-lucide="minus" class="w-5 h-5 text-gray-500"></i>
+                                </button>
+                            </div>
+                            <input type="hidden" name="status_{{ student['id'] }}" value="none"
+                                id="status_{{ student['id'] }}">
+                        </td>
+                        <td class="px-4 py-3">
+                            <input type="text" name="notes_{{ student['id'] }}"
+                                class="e-input w-full px-3 py-1.5 text-sm" placeholder="İsteğe bağlı notlar...">
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </form>
+</div>
+{% else %}
+<div class="e-card p-6">
+    <div class="text-center py-12">
+        <i data-lucide="info" class="w-16 h-16 mx-auto text-gray-400 mb-4"></i>
+        <p class="text-gray-600 text-lg">Lütfen yukarıdan sınıf ve değerlendirme türü seçin</p>
+    </div>
+</div>
+{% endif %}
+
+<!-- Save Modal -->
+<div id="saveModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+        <div class="flex justify-between items-center mb-4 pb-3 border-b-2 border-gray-300">
+            <h3 class="text-lg font-bold text-gray-800">Değerlendirmeyi Kaydet</h3>
+            <button type="button" id="closeModalBtn" class="text-gray-500 hover:text-gray-700">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <div class="mb-4">
+            <label class="block text-sm font-semibold text-gray-700 mb-2">Değerlendirme Adı</label>
+            <input type="text" id="modalEvaluationName" class="e-input w-full px-3 py-2"
+                placeholder="Örn: 1. Hafta Ödev Değerlendirmesi" required>
+        </div>
+
+        <div class="flex gap-3">
+            <button type="button" id="cancelBtn"
+                class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 px-4 py-2 rounded transition">
+                İptal
+            </button>
+            <button type="button" id="confirmSaveBtn"
+                class="flex-1 bg-blue-900 hover:bg-blue-800 text-white px-4 py-2 rounded transition">
+                Kaydet
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        lucide.createIcons();
+
+        // Selection form auto submit
+        const classSelect = document.getElementById('classSelect');
+        const typeSelect = document.getElementById('typeSelect');
+        const selectionForm = document.getElementById('selectionForm');
+
+        function checkAndSubmit() {
+            if (classSelect.value && typeSelect.value) {
+                selectionForm.submit();
+            }
+        }
+
+        if (classSelect) {
+            classSelect.addEventListener('change', checkAndSubmit);
+        }
+        if (typeSelect) {
+            typeSelect.addEventListener('change', checkAndSubmit);
+        }
+
+        // Status buttons
+        const statusButtons = document.querySelectorAll('.status-btn');
+        statusButtons.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const studentId = this.getAttribute('data-student-id');
+                const status = this.getAttribute('data-status');
+                setStudentStatus(studentId, status);
+            });
+        });
+
+        // Save button
+        const saveBtn = document.getElementById('saveBtn');
+        if (saveBtn) {
+            saveBtn.addEventListener('click', function () {
+                showSaveModal();
+            });
+        }
+
+        // Modal close buttons
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+        if (closeModalBtn) {
+            closeModalBtn.addEventListener('click', hideSaveModal);
+        }
+        if (cancelBtn) {
+            cancelBtn.addEventListener('click', hideSaveModal);
+        }
+
+        // Confirm save button
+        const confirmSaveBtn = document.getElementById('confirmSaveBtn');
+        if (confirmSaveBtn) {
+            confirmSaveBtn.addEventListener('click', saveEvaluationForm);
+        }
+    });
+
+    function setStudentStatus(studentId, status) {
+        const plusBtn = document.querySelector('.plus-btn[data-student-id="' + studentId + '"]');
+        const minusBtn = document.querySelector('.minus-btn[data-student-id="' + studentId + '"]');
+
+        // Reset both buttons
+        if (plusBtn) {
+            plusBtn.classList.remove('bg-green-500', 'border-green-600');
+            const plusIcon = plusBtn.querySelector('i');
+            if (plusIcon) {
+                plusIcon.classList.remove('text-white');
+                plusIcon.classList.add('text-gray-500');
+            }
+        }
+
+        if (minusBtn) {
+            minusBtn.classList.remove('bg-red-500', 'border-red-600');
+            const minusIcon = minusBtn.querySelector('i');
+            if (minusIcon) {
+                minusIcon.classList.remove('text-white');
+                minusIcon.classList.add('text-gray-500');
+            }
+        }
+
+        // Set new status
+        if (status === 'plus' && plusBtn) {
+            plusBtn.classList.add('bg-green-500', 'border-green-600');
+            const plusIcon = plusBtn.querySelector('i');
+            if (plusIcon) {
+                plusIcon.classList.remove('text-gray-500');
+                plusIcon.classList.add('text-white');
+            }
+        } else if (status === 'minus' && minusBtn) {
+            minusBtn.classList.add('bg-red-500', 'border-red-600');
+            const minusIcon = minusBtn.querySelector('i');
+            if (minusIcon) {
+                minusIcon.classList.remove('text-gray-500');
+                minusIcon.classList.add('text-white');
+            }
+        }
+
+        // Update hidden input
+        const statusInput = document.getElementById('status_' + studentId);
+        if (statusInput) {
+            statusInput.value = status;
+        }
+    }
+
+    function showSaveModal() {
+        const modal = document.getElementById('saveModal');
+        if (modal) {
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+    }
+
+    function hideSaveModal() {
+        const modal = document.getElementById('saveModal');
+        if (modal) {
+            modal.classList.add('hidden');
+        }
+    }
+
+    function saveEvaluationForm() {
+        const nameInput = document.getElementById('modalEvaluationName');
+        const name = nameInput ? nameInput.value.trim() : '';
+
+        if (!name) {
+            alert('Lütfen değerlendirme adı giriniz!');
+            return;
+        }
+
+        const evaluationNameInput = document.getElementById('evaluationNameInput');
+        if (evaluationNameInput) {
+            evaluationNameInput.value = name;
+        }
+
+        const form = document.getElementById('evaluationForm');
+        if (form) {
+            form.submit();
+        }
+    }
+</script>
+
+{% endblock %}

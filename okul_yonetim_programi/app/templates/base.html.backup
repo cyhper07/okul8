@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Okul Yönetim Sistemi{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        eokul: {
+                            blue: '#2d5989',
+                            light: '#f0f4f8',
+                            dark: '#1a365d',
+                            header: '#4a76a8'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Roboto', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f0f4f8;
+        }
+
+        .sidebar-link:hover,
+        .sidebar-link.active {
+            background-color: #e2e8f0;
+            color: #1a365d;
+            font-weight: 500;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        th {
+            background-color: #2d5989;
+            color: white;
+            font-weight: 500;
+            text-align: left;
+            padding: 10px;
+            font-size: 0.9rem;
+        }
+
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.9rem;
+            color: #334155;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        tr:hover {
+            background-color: #e0f2fe;
+        }
+
+        .btn-primary {
+            background-color: #2d5989;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.25rem;
+            font-size: 0.875rem;
+            transition: background-color 0.2s;
+        }
+
+        .btn-primary:hover {
+            background-color: #1e4066;
+        }
+
+        .card {
+            background-color: white;
+            border: 1px solid #cbd5e1;
+            border-radius: 0.25rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body class="h-screen flex overflow-hidden bg-gray-100">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white border-r border-gray-300 flex flex-col z-20">
+        <div class="h-14 flex items-center px-4 bg-eokul-dark text-white">
+            <div class="w-8 h-8 bg-white/10 rounded flex items-center justify-center mr-3">
+                <i data-lucide="school" class="w-5 h-5 text-white"></i>
+            </div>
+            <span class="font-bold text-lg tracking-wide">E-OKUL V2</span>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto py-2">
+            <div class="px-4 py-2 text-xs font-bold text-gray-500 uppercase bg-gray-50 border-y border-gray-200">Menü
+            </div>
+
+            <a href="/dashboard"
+                class="sidebar-link flex items-center px-4 py-3 text-gray-700 border-b border-gray-100">
+                <i data-lucide="layout-dashboard" class="w-4 h-4 mr-3"></i>
+                <span>Ana Sayfa</span>
+            </a>
+
+            <div class="px-4 py-2 mt-2 text-xs font-bold text-gray-500 uppercase bg-gray-50 border-y border-gray-200">
+                Akademik</div>
+
+            <a href="/performance"
+                class="sidebar-link flex items-center px-4 py-3 text-gray-700 border-b border-gray-100">
+                <i data-lucide="award" class="w-4 h-4 mr-3"></i>
+                <span>Performans Notu Girişi</span>
+            </a>
+
+            {% if user_role == 'admin' %}
+            <div class="px-4 py-2 mt-2 text-xs font-bold text-gray-500 uppercase bg-gray-50 border-y border-gray-200">
+                Yönetim</div>
+
+            <a href="/admin/teachers"
+                class="sidebar-link flex items-center px-4 py-3 text-gray-700 border-b border-gray-100">
+                <i data-lucide="shield" class="w-4 h-4 mr-3"></i>
+                <span>Öğretmenler</span>
+            </a>
+            {% endif %}
+        </nav>
+
+        <div class="p-4 border-t border-gray-300 bg-gray-50">
+            <div class="flex items-center mb-3">
+                <div
+                    class="w-8 h-8 rounded bg-eokul-blue flex items-center justify-center text-white font-bold text-sm">
+                    {{ user_name[0] if user_name else 'U' }}
+                </div>
+                <div class="ml-3 overflow-hidden">
+                    <p class="text-sm font-bold text-gray-800 truncate">{{ user_name }}</p>
+                    <p class="text-xs text-gray-600 capitalize">{{ user_role }}</p>
+                </div>
+            </div>
+            <a href="/logout"
+                class="flex items-center justify-center w-full px-3 py-2 text-sm font-medium text-white bg-red-600 rounded hover:bg-red-700 transition-colors">
+                <i data-lucide="log-out" class="w-4 h-4 mr-2"></i>
+                Güvenli Çıkış
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto bg-[#f0f4f8]">
+        <!-- Top Header -->
+        <header class="bg-white border-b border-gray-300 h-14 flex items-center justify-between px-6 shadow-sm">
+            <div class="flex items-center text-gray-800">
+                <h1 class="text-lg font-bold text-eokul-dark">{% block header %}Panel{% endblock %}</h1>
+                <span class="mx-3 text-gray-300">|</span>
+                <p class="text-sm text-gray-600">{% block subheader %}Hoşgeldiniz{% endblock %}</p>
+            </div>
+            <div class="text-sm text-gray-500">
+                {{ user_name }} | <span id="current-date"></span>
+            </div>
+        </header>
+
+        <div class="p-6">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <script>
+            < !DOCTYPE html >
+                <html lang="tr">
+
+                    <head>
+                        <meta charset="UTF-8">
+                            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                                <title>{% block title %}Okul Yönetim Sistemi{% endblock %}</title>
+                                <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+                        tailwind.config = {
+                            theme: {
+                            extend: {
+                            colors: {
+                            eokul: {
+                            blue: '#2d5989',
+                        light: '#f0f4f8',
+                        dark: '#1a365d',
+                        header: '#4a76a8'
+                        }
+                    },
+                        fontFamily: {
+                            sans: ['Roboto', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f0f4f8;
+        }
+
+        .sidebar-link:hover,
+        .sidebar-link.active {
+            background-color: #e2e8f0;
+            color: #1a365d;
+            font-weight: 500;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        th {
+            background-color: #2d5989;
+            color: white;
+            font-weight: 500;
+            text-align: left;
+            padding: 10px;
+            font-size: 0.9rem;
+        }
+
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.9rem;
+            color: #334155;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        tr:hover {
+            background-color: #e0f2fe;
+        }
+
+        .btn-primary {
+            background-color: #2d5989;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.25rem;
+            font-size: 0.875rem;
+            transition: background-color 0.2s;
+        }
+
+        .btn-primary:hover {
+            background-color: #1e4066;
+        }
+
+        .card {
+            background-color: white;
+            border: 1px solid #cbd5e1;
+            border-radius: 0.25rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+    </head>
+
+    <body class="h-screen flex overflow-hidden bg-gray-100">
+
+        <!-- Sidebar -->
+        <aside class="w-64 bg-white border-r border-gray-300 flex flex-col z-20">
+            <div class="h-14 flex items-center px-4 bg-eokul-dark text-white">
+                <div class="w-8 h-8 bg-white/10 rounded flex items-center justify-center mr-3">
+                    <i data-lucide="school" class="w-5 h-5 text-white"></i>
+                </div>
+                <span class="font-bold text-lg tracking-wide">E-OKUL V2</span>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto py-2">
+                <div class="px-4 py-2 text-xs font-bold text-gray-500 uppercase bg-gray-50 border-y border-gray-200">
+                    Menü
+                </div>
+
+                <a href="/dashboard"
+                    class="sidebar-link flex items-center px-4 py-3 text-gray-700 border-b border-gray-100">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4 mr-3"></i>
+                    <span>Ana Sayfa</span>
+                </a>
+
+                <div
+                    class="px-4 py-2 mt-2 text-xs font-bold text-gray-500 uppercase bg-gray-50 border-y border-gray-200">
+                    Akademik</div>
+
+                <a href="/performance"
+                    class="sidebar-link flex items-center px-4 py-3 text-gray-700 border-b border-gray-100">
+                    <i data-lucide="award" class="w-4 h-4 mr-3"></i>
+                    <span>Performans Notu Girişi</span>
+                </a>
+
+                {% if user_role == 'admin' %}
+                <div
+                    class="px-4 py-2 mt-2 text-xs font-bold text-gray-500 uppercase bg-gray-50 border-y border-gray-200">
+                    Yönetim</div>
+
+                <a href="/admin/teachers"
+                    class="sidebar-link flex items-center px-4 py-3 text-gray-700 border-b border-gray-100">
+                    <i data-lucide="shield" class="w-4 h-4 mr-3"></i>
+                    <span>Öğretmenler</span>
+                </a>
+                {% endif %}
+            </nav>
+
+            <div class="p-4 border-t border-gray-300 bg-gray-50">
+                <div class="flex items-center mb-3">
+                    <div
+                        class="w-8 h-8 rounded bg-eokul-blue flex items-center justify-center text-white font-bold text-sm">
+                        {{ user_name[0] if user_name else 'U' }}
+                    </div>
+                    <div class="ml-3 overflow-hidden">
+                        <p class="text-sm font-bold text-gray-800 truncate">{{ user_name }}</p>
+                        <p class="text-xs text-gray-600 capitalize">{{ user_role }}</p>
+                    </div>
+                </div>
+                <a href="/logout"
+                    class="flex items-center justify-center w-full px-3 py-2 text-sm font-medium text-white bg-red-600 rounded hover:bg-red-700 transition-colors">
+                    <i data-lucide="log-out" class="w-4 h-4 mr-2"></i>
+                    Güvenli Çıkış
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto bg-[#f0f4f8]">
+            <!-- Top Header -->
+            <header class="bg-white border-b border-gray-300 h-14 flex items-center justify-between px-6 shadow-sm">
+                <div class="flex items-center text-gray-800">
+                    <h1 class="text-lg font-bold text-eokul-dark">{% block header %}Panel{% endblock %}</h1>
+                    <span class="mx-3 text-gray-300">|</span>
+                    <p class="text-sm text-gray-600">{% block subheader %}Hoşgeldiniz{% endblock %}</p>
+                </div>
+                <div class="text-sm text-gray-500">
+                    {{ user_name }} | <span id="current-date"></span>
+                </div>
+            </header>
+
+            <div class="p-6">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+
+        <script>
+                        lucide.createIcons();
+
+                        // Date display
+                        const options = {weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                        document.getElementById('current-date').textContent = new Date().toLocaleDateString('tr-TR', options);
+
+                        // Active link highlighting
+                        const currentPath = window.location.pathname;
+        document.querySelectorAll('.sidebar-link').forEach(link => {
+            if (link.getAttribute('href') === currentPath) {
+                            link.classList.add('active');
+                        link.classList.add('border-l-4');
+                        link.classList.add('border-l-eokul-blue');
+            }
+        });
+
+                        // Dropdown toggle function
+                        function toggleDropdown(id) {
+            const dropdown = document.getElementById(id);
+                        const icon = document.getElementById(id + 'Icon');
+                        dropdown.classList.toggle('hidden');
+                        if (icon) {
+                            icon.classList.toggle('rotate-180');
+            }
+        }
+        </script>
+    </body>
+
+</html>

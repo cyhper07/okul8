@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}Yoklama - Okul Yönetim Sistemi{% endblock %}
+
+{% block header %}Yoklama İşlemleri{% endblock %}
+{% block subheader %}Sınıf yoklamalarını alın ve geçmiş kayıtları inceleyin.{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
+    <form action="/attendance" method="GET" class="flex flex-col md:flex-row gap-4 items-end">
+        <div class="flex-1 w-full">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Sınıf Seçin</label>
+            <select name="class_id" onchange="this.form.submit()"
+                class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition bg-white">
+                <option value="">Sınıf Seçiniz...</option>
+                {% for class in classes %}
+                <option value="{{ class.id }}" {% if selected_class_id==class.id %}selected{% endif %}>{{ class.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="flex-1 w-full">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Tarih</label>
+            <input type="date" name="selected_date" value="{{ selected_date }}" onchange="this.form.submit()"
+                class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition">
+        </div>
+
+        <div class="w-full md:w-auto">
+            <a href="/attendance"
+                class="flex items-center justify-center px-6 py-2 border border-gray-300 rounded-xl text-gray-600 hover:bg-gray-50 transition font-medium">
+                Sıfırla
+            </a>
+        </div>
+    </form>
+</div>
+
+{% if selected_class_id and students %}
+<form action="/attendance/save" method="POST">
+    <input type="hidden" name="class_id" value="{{ selected_class_id }}">
+    <input type="hidden" name="selected_date" value="{{ selected_date }}">
+
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-6">
+        <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+            <h3 class="text-lg font-bold text-gray-800">Öğrenci Listesi</h3>
+            <div class="text-sm text-gray-500">
+                {{ selected_date }} Tarihli Yoklama
+            </div>
+        </div>
+
+        {% if success %}
+        <div class="bg-green-50 border-l-4 border-green-500 p-4 mx-6 mt-4">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <i data-lucide="check-circle" class="h-5 w-5 text-green-500"></i>
+                </div>
+                <div class="ml-3">
+                    <p class="text-sm text-green-700">
+                        Yoklama başarıyla kaydedildi.
+                    </p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="px-6 py-3 bg-gray-50 border-b border-gray-100 flex justify-end">
+            <a href="/attendance/download/{{ selected_class_id }}/{{ selected_date }}" target="_blank"
+                class="flex items-center text-sm text-eokul-blue hover:text-eokul-dark font-medium">
+                <i data-lucide="download" class="w-4 h-4 mr-1"></i>
+                PDF İndir
+            </a>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
+                    <tr>
+                        <th class="px-6 py-3 font-medium">No</th>
+                        <th class="px-6 py-3 font-medium">Ad Soyad</th>
+                        <th class="px-6 py-3 font-medium text-center">Durum</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    {% for student in students %}
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4 text-gray-500 font-mono text-sm">{{ student.student_no }}</td>
+                        <td class="px-6 py-4">
+                            <div class="flex items-center">
+                                <div
+                                    class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 text-xs font-bold mr-3 overflow-hidden">
+                                    {% if student.photo_path %}
+                                    <img src="/static/uploads/{{ student.photo_path }}"
+                                        class="w-full h-full object-cover">
+                                    {% else %}
+                                    {{ student.first_name[:1] }}{{ student.last_name[:1] }}
+                                    {% endif %}
+                                </div>
+                                <span class="font-medium text-gray-800">{{ student.first_name }} {{ student.last_name
+                                    }}</span>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex justify-center space-x-2">
+                                <!-- Present -->
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="status_{{ student.id }}" value="present"
+                                        class="peer sr-only" {% if student.attendance_status=='present' or not
+                                        student.attendance_status %}checked{% endif %}>
+                                    <div
+                                        class="px-3 py-1.5 rounded-lg text-sm font-medium border border-green-200 text-green-700 hover:bg-green-50 peer-checked:bg-green-500 peer-checked:text-white peer-checked:border-green-500 transition-all">
+                                        Var
+                                    </div>
+                                </label>
+
+                                <!-- Absent -->
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="status_{{ student.id }}" value="absent"
+                                        class="peer sr-only" {% if student.attendance_status=='absent' %}checked{% endif
+                                        %}>
+                                    <div
+                                        class="px-3 py-1.5 rounded-lg text-sm font-medium border border-red-200 text-red-700 hover:bg-red-50 peer-checked:bg-red-500 peer-checked:text-white peer-checked:border-red-500 transition-all">
+                                        Yok
+                                    </div>
+                                </label>
+
+                                <!-- Late -->
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="status_{{ student.id }}" value="late" class="peer sr-only"
+                                        {% if student.attendance_status=='late' %}checked{% endif %}>
+                                    <div
+                                        class="px-3 py-1.5 rounded-lg text-sm font-medium border border-yellow-200 text-yellow-700 hover:bg-yellow-50 peer-checked:bg-yellow-500 peer-checked:text-white peer-checked:border-yellow-500 transition-all">
+                                        Geç
+                                    </div>
+                                </label>
+
+                                <!-- Excused -->
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="status_{{ student.id }}" value="excused"
+                                        class="peer sr-only" {% if student.attendance_status=='excused' %}checked{%
+                                        endif %}>
+                                    <div
+                                        class="px-3 py-1.5 rounded-lg text-sm font-medium border border-blue-200 text-blue-700 hover:bg-blue-50 peer-checked:bg-blue-500 peer-checked:text-white peer-checked:border-blue-500 transition-all">
+                                        İzinli
+                                    </div>
+                                </label>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="flex justify-end">
+        <button type="submit"
+            class="bg-indigo-600 text-white px-8 py-3 rounded-xl hover:bg-indigo-700 transition font-medium shadow-lg shadow-indigo-200 flex items-center">
+            <i data-lucide="save" class="w-5 h-5 mr-2"></i>
+            Yoklamayı Kaydet
+        </button>
+    </div>
+</form>
+{% elif selected_class_id %}
+<div class="text-center py-12 bg-white rounded-2xl border border-dashed border-gray-300">
+    <div class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-400">
+        <i data-lucide="users" class="w-8 h-8"></i>
+    </div>
+    <h3 class="text-lg font-medium text-gray-900">Öğrenci Bulunamadı</h3>
+    <p class="text-gray-500 mt-1">Bu sınıfta henüz kayıtlı öğrenci yok.</p>
+</div>
+{% else %}
+<div class="text-center py-12 bg-white rounded-2xl border border-dashed border-gray-300">
+    <div class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-400">
+        <i data-lucide="arrow-up" class="w-8 h-8"></i>
+    </div>
+    <h3 class="text-lg font-medium text-gray-900">Sınıf Seçiniz</h3>
+    <p class="text-gray-500 mt-1">Yoklama almak için lütfen yukarıdan bir sınıf seçin.</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+
+{% block title %}Öğretmen Yönetimi - E-Sınıf V2{% endblock %}
+
+{% block header %}Öğretmen Yönetimi{% endblock %}
+{% block subheader %}Sisteme yeni öğretmenler ekleyin veya mevcutları yönetin{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Add Teacher Form -->
+    <div class="lg:col-span-1">
+        <div class="e-card p-5">
+            <h3 class="text-sm font-bold text-gray-700 border-b border-gray-200 pb-3 mb-4 uppercase flex items-center">
+                <i data-lucide="user-plus" class="w-4 h-4 mr-2"></i>
+                Yeni Öğretmen Ekle
+            </h3>
+
+            <form action="/admin/teachers/add" method="POST" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 mb-1 uppercase">Ad Soyad</label>
+                    <input type="text" name="full_name" required class="e-input w-full px-3 py-2 text-sm">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 mb-1 uppercase">E-posta Adresi</label>
+                    <input type="email" name="email" required class="e-input w-full px-3 py-2 text-sm">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 mb-1 uppercase">Şifre</label>
+                    <input type="text" name="password" value="123456" required
+                        class="e-input w-full px-3 py-2 text-sm bg-gray-50 text-gray-500">
+                    <p class="text-xs text-gray-500 mt-1">Varsayılan şifre: 123456</p>
+                </div>
+
+                <button type="submit"
+                    class="w-full bg-blue-800 text-white py-2.5 rounded text-sm font-bold hover:bg-blue-900 transition border border-blue-900 uppercase">
+                    Öğretmeni Kaydet
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Teachers List -->
+    <div class="lg:col-span-2">
+        <div class="e-card overflow-hidden">
+            <div class="p-4 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
+                <h3 class="text-sm font-bold text-gray-700 uppercase">Kayıtlı Öğretmenler</h3>
+                <span class="bg-blue-800 text-white px-3 py-1 text-xs font-bold">{{ teachers|length }} ÖĞRETMEN</span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead class="text-xs text-gray-700 uppercase bg-gray-100 border-b border-gray-200">
+                        <tr>
+                            <th class="px-4 py-3 font-bold">Ad Soyad</th>
+                            <th class="px-4 py-3 font-bold">E-posta</th>
+                            <th class="px-4 py-3 font-bold">Durum</th>
+                            <th class="px-4 py-3 font-bold text-right">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        {% for teacher in teachers %}
+                        <tr class="hover:bg-blue-50 transition-colors">
+                            <td class="px-4 py-3">
+                                <div class="flex items-center">
+                                    <div
+                                        class="w-8 h-8 bg-blue-100 text-blue-800 flex items-center justify-center font-bold text-xs mr-3 border border-blue-200">
+                                        {{ teacher.full_name[:2].upper() }}
+                                    </div>
+                                    <span class="font-medium text-gray-900">{{ teacher.full_name }}</span>
+                                </div>
+                            </td>
+                            <td class="px-4 py-3 text-gray-600">{{ teacher.email }}</td>
+                            <td class="px-4 py-3">
+                                {% if teacher.is_active %}
+                                <span
+                                    class="inline-flex items-center px-2 py-1 text-xs font-bold bg-green-100 text-green-800 border border-green-300">
+                                    AKTİF
+                                </span>
+                                {% else %}
+                                <i data-lucide="users" class="w-12 h-12 text-gray-300 mb-2"></i>
+                                <p>Henüz kayıtlı öğretmen bulunmamaktadır.</p>
+            </div>
+            {% extends "base.html" %}
+
+            {% block title %}Öğretmen Yönetimi - E-Sınıf V2{% endblock %}
+
+            {% block header %}Öğretmen Yönetimi{% endblock %}
+            {% block subheader %}Sisteme yeni öğretmenler ekleyin veya mevcutları yönetin{% endblock %}
+
+            {% block content %}
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Add Teacher Form -->
+                <div class="lg:col-span-1">
+                    <div class="e-card p-5">
+                        <h3
+                            class="text-sm font-bold text-gray-700 border-b border-gray-200 pb-3 mb-4 uppercase flex items-center">
+                            <i data-lucide="user-plus" class="w-4 h-4 mr-2"></i>
+                            Yeni Öğretmen Ekle
+                        </h3>
+
+                        <form action="/admin/teachers/add" method="POST" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-600 mb-1 uppercase">Ad Soyad</label>
+                                <input type="text" name="full_name" required class="e-input w-full px-3 py-2 text-sm">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-gray-600 mb-1 uppercase">E-posta
+                                    Adresi</label>
+                                <input type="email" name="email" required class="e-input w-full px-3 py-2 text-sm">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-gray-600 mb-1 uppercase">Şifre</label>
+                                <input type="text" name="password" value="123456" required
+                                    class="e-input w-full px-3 py-2 text-sm bg-gray-50 text-gray-500">
+                                <p class="text-xs text-gray-500 mt-1">Varsayılan şifre: 123456</p>
+                            </div>
+
+                            <button type="submit"
+                                class="w-full bg-blue-800 text-white py-2.5 rounded text-sm font-bold hover:bg-blue-900 transition border border-blue-900 uppercase">
+                                Öğretmeni Kaydet
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Teachers List -->
+                <div class="lg:col-span-2">
+                    <div class="e-card overflow-hidden">
+                        <div class="p-4 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
+                            <h3 class="text-sm font-bold text-gray-700 uppercase">Kayıtlı Öğretmenler</h3>
+                            <span class="bg-blue-800 text-white px-3 py-1 text-xs font-bold">{{ teachers|length }}
+                                ÖĞRETMEN</span>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="text-xs text-gray-700 uppercase bg-gray-100 border-b border-gray-200">
+                                    <tr>
+                                        <th class="px-4 py-3 font-bold">Ad Soyad</th>
+                                        <th class="px-4 py-3 font-bold">E-posta</th>
+                                        <th class="px-4 py-3 font-bold">Durum</th>
+                                        <th class="px-4 py-3 font-bold text-right">İşlemler</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-200">
+                                    {% for teacher in teachers %}
+                                    <tr class="hover:bg-blue-50 transition-colors">
+                                        <td class="px-4 py-3">
+                                            <div class="flex items-center">
+                                                <div
+                                                    class="w-8 h-8 bg-blue-100 text-blue-800 flex items-center justify-center font-bold text-xs mr-3 border border-blue-200">
+                                                    {{ teacher.full_name[:2].upper() }}
+                                                </div>
+                                                <span class="font-medium text-gray-900">{{ teacher.full_name }}</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-4 py-3 text-gray-600">{{ teacher.email }}</td>
+                                        <td class="px-4 py-3">
+                                            {% if teacher.is_active %}
+                                            <span
+                                                class="inline-flex items-center px-2 py-1 text-xs font-bold bg-green-100 text-green-800 border border-green-300">
+                                                AKTİF
+                                            </span>
+                                            {% else %}
+                                            <i data-lucide="users" class="w-12 h-12 text-gray-300 mb-2"></i>
+                                            <p>Henüz kayıtlı öğretmen bulunmamaktadır.</p>
+                        </div>
+                        </td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Teacher Detail Modal -->
+        <div id="teacherModal"
+            class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm hidden items-center justify-center z-50"
+            onclick="closeModalOnBackdrop(event)">
+            <div class="bg-white rounded-lg shadow-2xl w-full max-w-2xl mx-4 overflow-hidden"
+                onclick="event.stopPropagation()">
+                <!-- Modal Header -->
+                <div class="bg-gradient-to-r from-blue-700 to-blue-900 px-6 py-4 flex justify-between items-center">
+                    <div class="flex items-center space-x-4">
+                        <div
+                            class="w-16 h-16 rounded-full bg-white/20 flex items-center justify-center overflow-hidden border-2 border-white/30">
+                            <img id="modalPhoto" src="" alt="" class="w-full h-full object-cover hidden">
+                            <span id="modalInitials" class="text-2xl font-bold text-white"></span>
+                        </div>
+                        <div>
+                            <h2 id="modalTeacherName" class="text-xl font-bold text-white"></h2>
+                            <p id="modalTeacherEmail" class="text-sm text-blue-100"></p>
+                        </div>
+                    </div>
+                    <button onclick="closeTeacherModal()"
+                        class="text-white hover:bg-white/10 p-2 rounded transition-colors">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Modal Body -->
+                <div class="p-6 max-h-[70vh] overflow-y-auto">
+                    <!-- Profile Photo Upload -->
+                    <div class="mb-6">
+                        <h3 class="text-sm font-bold text-gray-700 uppercase mb-3 flex items-center">
+                            <i data-lucide="camera" class="w-4 h-4 mr-2 text-blue-600"></i>
+                            Profil Fotoğrafı
+                        </h3>
+                        <div
+                            class="border-2 border-dashed border-gray-300 rounded-lg p-4 hover:border-blue-500 transition-colors">
+                            <input type="file" id="photoInput" accept="image/*" class="hidden" onchange="uploadPhoto()">
+                            <button onclick="document.getElementById('photoInput').click()"
+                                class="w-full py-3 bg-blue-50 text-blue-700 font-medium rounded hover:bg-blue-100 transition-colors flex items-center justify-center">
+                                <i data-lucide="upload" class="w-4 h-4 mr-2"></i>
+                                Fotoğraf Yükle
+                            </button>
+                            <p class="text-xs text-gray-500 mt-2 text-center">JPG, PNG veya GIF (Maks. 5MB)</p>
+                        </div>
+                    </div>
+
+                    <!-- Permissions -->
+                    <div class="mb-6">
+                        <h3 class="text-sm font-bold text-gray-700 uppercase mb-3 flex items-center">
+                            <i data-lucide="shield" class="w-4 h-4 mr-2 text-purple-600"></i>
+                            Yetkiler
+                        </h3>
+                        <div class="space-y-3 bg-gray-50 p-4 rounded-lg">
+                            <label
+                                class="flex items-center justify-between p-3 bg-white rounded border border-gray-200 hover:border-blue-300 transition-colors cursor-pointer">
+                                <span class="flex items-center">
+                                    <i data-lucide="users" class="w-4 h-4 mr-3 text-gray-600"></i>
+                                    <span class="text-sm font-medium text-gray-700">Öğrenci Yönetimi</span>
+                                </span>
+                                <input type="checkbox" class="permission-check" data-perm="students"
+                                    class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
+                            </label>
+                            <label
+                                class="flex items-center justify-between p-3 bg-white rounded border border-gray-200 hover:border-blue-300 transition-colors cursor-pointer">
+                                <span class="flex items-center">
+                                    <i data-lucide="clipboard-list" class="w-4 h-4 mr-3 text-gray-600"></i>
+                                    <span class="text-sm font-medium text-gray-700">Değerlendirme Girişi</span>
+                                </span>
+                                <input type="checkbox" class="permission-check" data-perm="evaluations"
+                                    class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
+                            </label>
+                            <label
+                                class="flex items-center justify-between p-3 bg-white rounded border border-gray-200 hover:border-blue-300 transition-colors cursor-pointer">
+                                <span class="flex items-center">
+                                    <i data-lucide="star" class="w-4 h-4 mr-3 text-gray-600"></i>
+                                    <span class="text-sm font-medium text-gray-700">Performans Notu Girişi</span>
+                                </span>
+                                <input type="checkbox" class="permission-check" data-perm="performance"
+                                    class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
+                            </label>
+                            <label
+                                class="flex items-center justify-between p-3 bg-white rounded border border-gray-200 hover:border-blue-300 transition-colors cursor-pointer">
+                                <span class="flex items-center">
+                                    <i data-lucide="calendar" class="w-4 h-4 mr-3 text-gray-600"></i>
+                                    <span class="text-sm font-medium text-gray-700">Yoklama Alma</span>
+                                </span>
+                                <input type="checkbox" class="permission-check" data-perm="attendance"
+                                    class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Account Status -->
+                    <div class="mb-6">
+                        <h3 class="text-sm font-bold text-gray-700 uppercase mb-3 flex items-center">
+                            <i data-lucide="power" class="w-4 h-4 mr-2 text-orange-600"></i>
+                            Hesap Durumu
+                        </h3>
+                        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-200">
+                            <div>
+                                <p class="text-sm font-medium text-gray-700">Sistem Erişimi</p>
+                                <p id="statusText" class="text-xs text-gray-500 mt-1"></p>
+                            </div>
+                            <button id="toggleStatusBtn" onclick="toggleStatus()"
+                                class="px-4 py-2 rounded font-medium text-sm transition-colors">
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="bg-gray-50 px-6 py-4 flex justify-between items-center border-t border-gray-200">
+                    <button onclick="deleteTeacher()"
+                        class="px-4 py-2 bg-red-100 text-red-700 rounded hover:bg-red-200 transition-colors font-medium text-sm flex items-center">
+                        <i data-lucide="trash-2" class="w-4 h-4 mr-2"></i>
+                        Öğretmeni Sil
+                    </button>
+                    <div class="space-x-3">
+                        <button onclick="closeTeacherModal()"
+                            class="px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 transition-colors font-medium text-sm">
+                            İptal
+                        </button>
+                        <button onclick="savePermissions()"
+                            class="px-4 py-2 bg-blue-700 text-white rounded hover:bg-blue-800 transition-colors font-medium text-sm flex items-center">
+                            <i data-lucide="save" class="w-4 h-4 mr-2"></i>
+                            Değişiklikleri Kaydet
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        </script>
+        {% endblock %}

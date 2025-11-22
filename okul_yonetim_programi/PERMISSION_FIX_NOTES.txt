@@ -1,0 +1,7 @@
+# Helper function to add to routers for consistent permission passing
+# Add this to each router file where needed
+
+def add_permissions_to_context(user, base_context):
+    """Helper to add user permissions to template context"""
+    base_context["user_permissions"] = user.get("permissions", {})
+    return base_context

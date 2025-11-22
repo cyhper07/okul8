@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}{{ student.first_name }} {{ student.last_name }} - Detay{% endblock %}
+
+{% block header %}Öğrenci Detayı{% endblock %}
+{% block subheader %}{{ student.first_name }} {{ student.last_name }} - {{ student.student_no }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div>
+        <a href="/students" class="inline-flex items-center text-sm text-gray-600 hover:text-gray-900">
+            <i data-lucide="arrow-left" class="w-4 h-4 mr-2"></i>
+            Geri Dön
+        </a>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+        <div class="flex items-start space-x-6">
+            <div
+                class="w-24 h-24 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 text-2xl font-bold overflow-hidden flex-shrink-0">
+                {% if student.photo_path %}
+                <img src="/static/uploads/{{ student.photo_path }}" class="w-full h-full object-cover">
+                {% else %}
+                {{ student.first_name[:1] }}{{ student.last_name[:1] }}
+                {% endif %}
+            </div>
+            <div class="flex-1">
+                <h2 class="text-2xl font-bold text-gray-900">{{ student.first_name }} {{ student.last_name }}</h2>
+                <p class="text-gray-500 mt-1">Okul No: {{ student.student_no }}</p>
+                <div class="mt-4 grid grid-cols-2 md:grid-cols-5 gap-4">
+                    <div>
+                        <p class="text-xs text-gray-500 uppercase">Sınıf</p>
+                        <p class="text-lg font-semibold text-gray-900">{{ student.class_name }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 uppercase">Seviye</p>
+                        <p class="text-lg font-semibold text-gray-900">{{ student.grade_level }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 uppercase">Başarı Skoru</p>
+                        <p
+                            class="text-lg font-semibold {% if student_score >= 85 %}text-green-600{% elif student_score >= 70 %}text-blue-600{% elif student_score >= 50 %}text-yellow-600{% else %}text-red-600{% endif %}">
+                            {{ student_score }}/100
+                        </p>
+                        <p class="text-xs text-gray-500 mt-0.5">{{ total_weeks }} hafta</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 uppercase">Devamsızlık</p>
+                        <p
+                            class="text-lg font-semibold {% if attendance_stats.attendance_rate >= 90 %}text-green-600{% elif attendance_stats.attendance_rate >= 75 %}text-yellow-600{% else %}text-red-600{% endif %}">
+                            %{{ attendance_stats.attendance_rate }}
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 uppercase">Durum</p>
+                        <p class="text-lg font-semibold text-green-600">Aktif</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="border-b border-gray-200">
+            <nav class="flex -mb-px">
+                <button onclick="showTab('performance')" id="tab-performance"
+                    class="tab-button border-b-2 border-indigo-500 text-indigo-600 py-4 px-6 font-medium text-sm">
+                    Performans Notları
+                </button>
+                <button onclick="showTab('attendance')" id="tab-attendance"
+                    class="tab-button border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 py-4 px-6 font-medium text-sm">
+                    Devamsızlık
+                </button>
+            </nav>
+        </div>
+
+        <div id="content-performance" class="tab-content p-6">
+            <h3 class="text-lg font-bold text-gray-800 mb-4">Haftalık Performans Notları</h3>
+            {% if performance_scores %}
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
+                        <tr>
+                            <th class="px-6 py-3 font-medium">Hafta</th>
+                            <th class="px-6 py-3 font-medium">Tarih</th>
+                            <th class="px-6 py-3 font-medium text-right">Performans Notu</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        {% for score in performance_scores %}
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-6 py-4"><span class="font-medium text-gray-800">Hafta {{ score.week_number
+                                    }}</span></td>
+                            <td class="px-6 py-4 text-gray-600">{{ score.date }}</td>
+                            <td class="px-6 py-4 text-right">
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold
+                                    {% if score.score >= 85 %}bg-green-100 text-green-800
+                                    {% elif score.score >= 70 %}bg-blue-100 text-blue-800
+                                    {% elif score.score >= 50 %}bg-yellow-100 text-yellow-800
+                                    {% else %}bg-red-100 text-red-800{% endif %}">
+                                    {{ score.score }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-12 text-gray-500">
+                <i data-lucide="file-text" class="w-12 h-12 text-gray-300 mx-auto mb-3"></i>
+                <p>Henüz performans notu kaydı bulunmuyor.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div id="content-attendance" class="tab-content p-6 hidden">
+            <div class="grid grid-cols-4 gap-4 mb-6">
+                <div class="bg-green-50 rounded-lg p-4 text-center">
+                    <p class="text-2xl font-bold text-green-700">{{ attendance_stats.present }}</p>
+                    <p class="text-xs text-green-600 uppercase mt-1">Var</p>
+                </div>
+                <div class="bg-red-50 rounded-lg p-4 text-center">
+                    <p class="text-2xl font-bold text-red-700">{{ attendance_stats.absent }}</p>
+                    <p class="text-xs text-red-600 uppercase mt-1">Yok</p>
+                </div>
+                <div class="bg-yellow-50 rounded-lg p-4 text-center">
+                    <p class="text-2xl font-bold text-yellow-700">{{ attendance_stats.late }}</p>
+                    <p class="text-xs text-yellow-600 uppercase mt-1">Geç</p>
+                </div>
+                <div class="bg-indigo-50 rounded-lg p-4 text-center">
+                    <p class="text-2xl font-bold text-indigo-700">{{ attendance_stats.total }}</p>
+                    <p class="text-xs text-indigo-600 uppercase mt-1">Toplam</p>
+                </div>
+            </div>
+
+            <h3 class="text-lg font-bold text-gray-800 mb-4">Son 30 Gün</h3>
+            {% if attendance_records %}
+            <div class="space-y-2">
+                {% for record in attendance_records %}
+                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                    <span class="text-sm text-gray-600">{{ record.date }}</span>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                        {% if record.status == 'present' %}bg-green-100 text-green-800
+                        {% elif record.status == 'absent' %}bg-red-100 text-red-800
+                        {% elif record.status == 'late' %}bg-yellow-100 text-yellow-800
+                        {% else %}bg-blue-100 text-blue-800{% endif %}">
+                        {% if record.status == 'present' %}Var
+                        {% elif record.status == 'absent' %}Yok
+                        {% elif record.status == 'late' %}Geç
+                        {% else %}İzinli{% endif %}
+                    </span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-12 text-gray-500">
+                <i data-lucide="calendar" class="w-12 h-12 text-gray-300 mx-auto mb-3"></i>
+                <p>Henüz devamsızlık kaydı bulunmuyor.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    function showTab(tabName) {
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            tab.classList.add('hidden');
+        });
+
+        document.querySelectorAll('.tab-button').forEach(btn => {
+            btn.classList.remove('border-indigo-500', 'text-indigo-600');
+            btn.classList.add('border-transparent', 'text-gray-500');
+        });
+
+        document.getElementById('content-' + tabName).classList.remove('hidden');
+
+        const activeBtn = document.getElementById('tab-' + tabName);
+        activeBtn.classList.remove('border-transparent', 'text-gray-500');
+        activeBtn.classList.add('border-indigo-500', 'text-indigo-600');
+    }
+
+    lucide.createIcons();
+</script>
+{% endblock %}

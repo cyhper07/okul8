@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Sınıflar - E-Sınıf V2{% endblock %}
+
+{% block header %}Sınıf Listesi{% endblock %}
+{% block subheader %}Sınıf tanımlama ve listeleme işlemleri{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+    <!-- Add Class Form -->
+    <div class="lg:col-span-1">
+        <div class="e-card p-4 sticky top-6">
+            <h3 class="text-sm font-bold text-gray-700 border-b border-gray-200 pb-2 mb-4 uppercase">
+                Yeni Sınıf Ekle
+            </h3>
+
+            <form action="/classes/add" method="POST" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 mb-1">Sınıf Adı</label>
+                    <input type="text" name="name" placeholder="Örn: 9-A" required
+                        class="e-input w-full px-3 py-2 text-sm">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 mb-1">Sınıf Seviyesi</label>
+                    <select name="grade_level" required class="e-input w-full px-3 py-2 text-sm bg-white">
+                        {% for i in range(1, 13) %}
+                        <option value="{{ i }}">{{ i }}. Sınıf</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button type="submit"
+                    class="w-full bg-blue-800 text-white py-2 rounded hover:bg-blue-900 transition text-sm font-bold">
+                    KAYDET
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Classes Table -->
+    <div class="lg:col-span-3">
+        <div class="e-card overflow-hidden">
+            <table class="w-full text-sm text-left text-gray-600">
+                <thead class="text-xs text-gray-700 uppercase bg-gray-100 border-b border-gray-200">
+                    <tr>
+                        <th scope="col" class="px-4 py-3 font-bold">Sınıf Adı</th>
+                        <th scope="col" class="px-4 py-3 font-bold">Seviye</th>
+                        <th scope="col" class="px-4 py-3 font-bold">Öğrenci Sayısı</th>
+                        <th scope="col" class="px-4 py-3 font-bold text-right">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    {% for class in classes %}
+                    <tr class="hover:bg-blue-50 transition-colors">
+                        <td class="px-4 py-3 font-medium text-gray-900">{{ class.name }}</td>
+                        <td class="px-4 py-3">{{ class.grade_level }}. Sınıf</td>
+                        <td class="px-4 py-3">
+                            <span
+                                class="bg-gray-100 text-gray-800 text-xs font-medium px-2.5 py-0.5 rounded border border-gray-200">
+                                {{ class.student_count }} Öğrenci
+                            </span>
+                        </td>
+                        <td class="px-4 py-3 text-right">
+                            <a href="/students?class_id={{ class.id }}"
+                                class="text-blue-700 hover:text-blue-900 font-medium hover:underline">
+                                Öğrenciler
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="px-4 py-8 text-center text-gray-500">
+                            Henüz sınıf kaydı bulunmamaktadır.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

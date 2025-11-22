@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+
+{% block title %}Performans Notu Girişi - E-Sınıf V2{% endblock %}
+
+{% block header %}Performans Notu Girişi{% endblock %}
+{% block subheader %}Haftalık performans notu girişi{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Class Selection -->
+    <div class="e-card p-4">
+        <form action="/performance" method="GET" class="flex items-end gap-4">
+            <div class="w-64">
+                <label class="block text-xs font-bold text-gray-600 mb-1">Sınıf Seçin</label>
+                <select name="class_id" onchange="this.form.submit()" class="e-input w-full px-3 py-2 text-sm bg-white">
+                    <option value="">Sınıf Seçiniz...</option>
+                    {% for class in classes %}
+                    <option value="{{ class.id }}" {% if selected_class_id==class.id %}selected{% endif %}>{{ class.name
+                        }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <a href="/performance"
+                class="px-4 py-2 border border-gray-300 rounded text-sm text-gray-600 hover:bg-gray-50 font-medium">
+                Sıfırla
+            </a>
+        </form>
+    </div>
+
+    {% if selected_class_id and students %}
+    <form action="/performance/save" method="POST">
+        <input type="hidden" name="class_id" value="{{ selected_class_id }}">
+        <input type="hidden" name="week_number" value="{{ current_week }}">
+        <input type="hidden" name="date" value="{{ current_date }}">
+
+        <div class="e-card overflow-hidden">
+            <div class="p-4 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
+                <h3 class="text-sm font-bold text-gray-700 uppercase">Öğrenci Listesi</h3>
+                <div class="text-xs text-gray-500 font-medium">
+                    Hafta: {{ current_week }} | {{ current_date }}
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left text-gray-600">
+                    <thead class="text-xs text-gray-700 uppercase bg-gray-100 border-b border-gray-200">
+                        <tr>
+                            <th class="px-4 py-3 font-bold">No</th>
+                            <th class="px-4 py-3 font-bold">Ad Soyad</th>
+                            <th class="px-4 py-3 font-bold text-center">Mevcut Skor</th>
+                            <th class="px-4 py-3 font-bold text-center">Bu Hafta Notu (0-100)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        {% for student in students %}
+                        <tr class="hover:bg-blue-50 transition-colors">
+                            <td class="px-4 py-3 font-mono text-gray-900">{{ student.student_no }}</td>
+                            <td class="px-4 py-3 font-medium text-gray-900">
+                                {{ student.first_name }} {{ student.last_name }}
+                            </td>
+                            <td class="px-4 py-3 text-center">
+                                {% if student.student_score >= 85 %}
+                                <span class="text-green-700 font-bold">{{ student.student_score }}</span>
+                                {% elif student.student_score >= 70 %}
+                                <span class="text-blue-700 font-bold">{{ student.student_score }}</span>
+                                {% elif student.student_score >= 50 %}
+                                <span class="text-yellow-700 font-bold">{{ student.student_score }}</span>
+                                {% else %}
+                                <span class="text-red-700 font-bold">{{ student.student_score }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-4 py-3">
+                                <div class="flex items-center justify-center gap-2">
+                                    <input type="number" name="score_{{ student.id }}" min="0" max="100" step="1"
+                                        placeholder="-" class="e-input w-20 px-2 py-1 text-center text-sm">
+                                    <button type="button"
+                                        class="history-btn p-1.5 text-gray-500 hover:text-blue-700 hover:bg-blue-100 rounded transition"
+                                        data-student-id="{{ student.id }}"
+                                        data-student-name="{{ student.first_name }} {{ student.last_name }}"
+                                        title="Geçmiş Performanslar">
+                                        <i data-lucide="folder-open" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="p-4 bg-gray-50 border-t border-gray-200 flex justify-end">
+                <button type="submit"
+                    class="bg-blue-800 text-white px-6 py-2 rounded hover:bg-blue-900 transition text-sm font-bold flex items-center">
+                    <i data-lucide="save" class="w-4 h-4 mr-2"></i>
+                    KAYDET
+                </button>
+            </div>
+        </div>
+    </form>
+    {% elif selected_class_id %}
+    <div class="e-card p-8 text-center">
+        <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3 text-gray-400">
+            <i data-lucide="users" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-base font-medium text-gray-900">Öğrenci Bulunamadı</h3>
+        <p class="text-sm text-gray-500 mt-1">Bu sınıfta henüz kayıtlı öğrenci yok.</p>
+    </div>
+    {% else %}
+    <div class="e-card p-8 text-center">
+        <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3 text-gray-400">
+            <i data-lucide="arrow-up" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-base font-medium text-gray-900">Sınıf Seçiniz</h3>
+        <p class="text-sm text-gray-500 mt-1">Performans notu girmek için yukarıdan bir sınıf seçin.</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- History Modal -->
+<div id="historyModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded shadow-lg w-full max-w-2xl mx-4 overflow-hidden border border-gray-200">
+        <div class="p-4 border-b border-gray-200 flex justify-between items-center bg-blue-900 text-white">
+            <div>
+                <h3 class="text-base font-bold" id="modalStudentName">Öğrenci Adı</h3>
+                <p class="text-xs opacity-80">Performans Geçmişi</p>
+            </div>
+            <button onclick="closeHistoryModal()" class="text-white hover:text-gray-200 transition">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <div class="p-0 max-h-[60vh] overflow-y-auto">
+            <table class="w-full text-sm text-left text-gray-600">
+                <thead class="text-xs text-gray-700 uppercase bg-gray-100 border-b border-gray-200">
+                    <tr>
+                        <th class="px-4 py-2">Tarih</th>
+                        <th class="px-4 py-2">Hafta</th>
+                        <th class="px-4 py-2 text-center">Puan</th>
+                        <th class="px-4 py-2 text-right">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody id="historyTableBody" class="divide-y divide-gray-100">
+                    <!-- Rows will be populated by JS -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="p-4 bg-gray-50 border-t border-gray-200 flex justify-between items-center">
+            <div class="text-gray-700 font-medium text-sm">
+                Ortalama Skor: <span id="modalAverageScore" class="text-blue-800 font-bold text-base ml-2">-</span>
+            </div>
+            <button onclick="closeHistoryModal()"
+                class="px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 transition text-sm font-medium">
+                Kapat
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('click', function (e) {
+        const btn = e.target.closest('.history-btn');
+        if (btn) {
+            const studentId = btn.dataset.studentId;
+            const studentName = btn.dataset.studentName;
+            openHistoryModal(studentId, studentName);
+        }
+    });
+
+    async function openHistoryModal(studentId, studentName) {
+        document.getElementById('modalStudentName').innerText = studentName;
+        document.getElementById('historyModal').classList.remove('hidden');
+        document.getElementById('historyModal').classList.add('flex');
+
+        try {
+            const response = await fetch('/performance/history/' + studentId);
+            const data = await response.json();
+
+            const tbody = document.getElementById('historyTableBody');
+            tbody.innerHTML = '';
+
+            data.history.forEach(function (item) {
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50';
+                row.innerHTML =
+                    '<td class="px-4 py-2 text-sm text-gray-900">' + item.date + '</td>' +
+                    '<td class="px-4 py-2 text-sm text-gray-900">' + item.week_number + '. Hafta</td>' +
+                    '<td class="px-4 py-2 text-center">' +
+                    '<input type="number" value="' + item.score + '" ' +
+                    'onchange="updateScore(' + item.id + ', this.value)" ' +
+                    'class="w-16 px-1 py-1 border border-gray-300 rounded text-center text-sm focus:outline-none focus:border-blue-500">' +
+                    '</td>' +
+                    '<td class="px-4 py-2 text-right">' +
+                    '<span class="text-xs text-green-600 hidden font-bold" id="status-' + item.id + '">KAYDEDİLDİ</span>' +
+                    '</td>';
+                tbody.appendChild(row);
+            });
+
+            document.getElementById('modalAverageScore').innerText = data.average;
+
+        } catch (error) {
+            console.error('Error fetching history:', error);
+            alert('Geçmiş yüklenirken bir hata oluştu.');
+        }
+    }
+
+    function closeHistoryModal() {
+        document.getElementById('historyModal').classList.add('hidden');
+        document.getElementById('historyModal').classList.remove('flex');
+    }
+
+    async function updateScore(scoreId, newScore) {
+        try {
+            const response = await fetch('/performance/update/' + scoreId, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ score: newScore }),
+            });
+
+            if (response.ok) {
+                const statusSpan = document.getElementById('status-' + scoreId);
+                statusSpan.classList.remove('hidden');
+                setTimeout(function () {
+                    statusSpan.classList.add('hidden');
+                }, 2000);
+            } else {
+                alert('Güncelleme başarısız!');
+            }
+        } catch (error) {
+            console.error('Error updating score:', error);
+            alert('Bir hata oluştu.');
+        }
+    }
+
+    // Ensure lucide icons are created
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giriş Yap - Okul Yönetim Sistemi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        eokul: {
+                            blue: '#2d5989',
+                            dark: '#1a365d',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Roboto', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f0f4f8;
+            background-image: linear-gradient(135deg, #e2e8f0 25%, transparent 25%),
+                linear-gradient(225deg, #e2e8f0 25%, transparent 25%),
+                linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+                linear-gradient(315deg, #e2e8f0 25%, #f0f4f8 25%);
+            background-position: 10px 0, 10px 0, 0 0, 0 0;
+            background-size: 20px 20px;
+            background-repeat: repeat;
+        }
+    </style>
+</head>
+
+<body class="h-screen flex items-center justify-center font-sans">
+
+    <div class="w-full max-w-md bg-white border border-gray-300 shadow-lg rounded-sm overflow-hidden">
+        <!-- Header -->
+        <div class="bg-eokul-blue p-6 text-center border-b-4 border-orange-400">
+            <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-3 shadow-md">
+                <i data-lucide="school" class="w-8 h-8 text-eokul-blue"></i>
+            </div>
+            <h1 class="text-xl font-bold text-white tracking-wide">E-SINIF V2</h1>
+            <p class="text-blue-100 text-sm mt-1">Yönetim Bilgi Sistemi</p>
+        </div>
+
+        <!-- Form -->
+        <div class="p-8">
+            <h2 class="text-lg font-bold text-gray-700 mb-6 text-center border-b pb-2">Kullanıcı Girişi</h2>
+
+            {% if error %}
+            <div class="bg-red-50 border-l-4 border-red-500 p-3 mb-6">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <i data-lucide="alert-circle" class="h-5 w-5 text-red-500"></i>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm text-red-700">{{ error }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <form action="/login" method="POST" class="space-y-5">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1">E-Posta Adresi</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i data-lucide="mail" class="h-5 w-5 text-gray-400"></i>
+                        </div>
+                        <input type="email" name="email" required
+                            class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-sm focus:outline-none focus:ring-1 focus:ring-eokul-blue focus:border-eokul-blue sm:text-sm bg-gray-50"
+                            placeholder="ornek@okul.com">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1">Şifre</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i data-lucide="lock" class="h-5 w-5 text-gray-400"></i>
+                        </div>
+                        <input type="password" name="password" required
+                            class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-sm focus:outline-none focus:ring-1 focus:ring-eokul-blue focus:border-eokul-blue sm:text-sm bg-gray-50"
+                            placeholder="••••••••">
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-sm">
+                    <label class="flex items-center">
+                        <input type="checkbox"
+                            class="h-4 w-4 text-eokul-blue focus:ring-eokul-blue border-gray-300 rounded">
+                        <span class="ml-2 text-gray-600">Beni Hatırla</span>
+                    </label>
+                    <a href="#" class="text-eokul-blue hover:underline font-medium">Şifremi Unuttum</a>
+                </div>
+
+                <button type="submit"
+                    class="w-full flex justify-center py-2.5 px-4 border border-transparent rounded-sm shadow-sm text-sm font-bold text-white bg-eokul-blue hover:bg-eokul-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-eokul-blue transition-colors">
+                    GİRİŞ YAP
+                </button>
+            </form>
+        </div>
+
+        <div class="bg-gray-50 px-8 py-4 border-t border-gray-200 text-center">
+            <p class="text-xs text-gray-500">&copy; 2025 OĞUZHAN TOPAL</p>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>
